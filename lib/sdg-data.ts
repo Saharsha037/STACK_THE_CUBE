@@ -1,0 +1,147 @@
+export interface SDGData {
+  id: number
+  title: string
+  shortTitle: string
+  description: string
+  color: string
+  icon: string
+}
+
+export const SDG_DATA: SDGData[] = [
+  {
+    id: 1,
+    title: "NO POVERTY",
+    shortTitle: "No Poverty",
+    description: "End poverty in all its forms everywhere",
+    color: "#E5243B",
+    icon: "🏘️",
+  },
+  {
+    id: 2,
+    title: "ZERO HUNGER",
+    shortTitle: "Zero Hunger",
+    description: "End hunger, achieve food security and improved nutrition",
+    color: "#DDA63A",
+    icon: "🌾",
+  },
+  {
+    id: 3,
+    title: "GOOD HEALTH AND WELL-BEING",
+    shortTitle: "Good Health",
+    description: "Ensure healthy lives and promote well-being for all",
+    color: "#4C9F38",
+    icon: "🏥",
+  },
+  {
+    id: 4,
+    title: "QUALITY EDUCATION",
+    shortTitle: "Quality Education",
+    description: "Ensure inclusive and equitable quality education",
+    color: "#C5192D",
+    icon: "📚",
+  },
+  {
+    id: 5,
+    title: "GENDER EQUALITY",
+    shortTitle: "Gender Equality",
+    description: "Achieve gender equality and empower all women and girls",
+    color: "#FF3A21",
+    icon: "⚖️",
+  },
+  {
+    id: 6,
+    title: "CLEAN WATER AND SANITATION",
+    shortTitle: "Clean Water",
+    description: "Ensure availability and sustainable management of water",
+    color: "#26BDE2",
+    icon: "💧",
+  },
+  {
+    id: 7,
+    title: "AFFORDABLE AND CLEAN ENERGY",
+    shortTitle: "Clean Energy",
+    description: "Ensure access to affordable, reliable, sustainable energy",
+    color: "#FCC30B",
+    icon: "⚡",
+  },
+  {
+    id: 8,
+    title: "DECENT WORK AND ECONOMIC GROWTH",
+    shortTitle: "Economic Growth",
+    description: "Promote sustained, inclusive economic growth and work",
+    color: "#A21942",
+    icon: "📈",
+  },
+  {
+    id: 9,
+    title: "INDUSTRY, INNOVATION AND INFRASTRUCTURE",
+    shortTitle: "Innovation",
+    description: "Build resilient infrastructure and foster innovation",
+    color: "#FD6925",
+    icon: "🏗️",
+  },
+  {
+    id: 10,
+    title: "REDUCED INEQUALITIES",
+    shortTitle: "Reduced Inequalities",
+    description: "Reduce inequality within and among countries",
+    color: "#DD1367",
+    icon: "⚖️",
+  },
+  {
+    id: 11,
+    title: "SUSTAINABLE CITIES AND COMMUNITIES",
+    shortTitle: "Sustainable Cities",
+    description: "Make cities and human settlements inclusive and sustainable",
+    color: "#FD9D24",
+    icon: "🏙️",
+  },
+  {
+    id: 12,
+    title: "RESPONSIBLE CONSUMPTION AND PRODUCTION",
+    shortTitle: "Responsible Consumption",
+    description: "Ensure sustainable consumption and production patterns",
+    color: "#BF8B2E",
+    icon: "♻️",
+  },
+  {
+    id: 13,
+    title: "CLIMATE ACTION",
+    shortTitle: "Climate Action",
+    description: "Take urgent action to combat climate change",
+    color: "#3F7E44",
+    icon: "🌍",
+  },
+  {
+    id: 14,
+    title: "LIFE BELOW WATER",
+    shortTitle: "Life Below Water",
+    description: "Conserve and sustainably use the oceans, seas and marine resources",
+    color: "#0A97D9",
+    icon: "🐠",
+  },
+  {
+    id: 15,
+    title: "LIFE ON LAND",
+    shortTitle: "Life on Land",
+    description: "Protect, restore and promote sustainable use of terrestrial ecosystems",
+    color: "#56C02B",
+    icon: "🌳",
+  },
+  {
+    id: 16,
+    title: "PEACE, JUSTICE AND STRONG INSTITUTIONS",
+    shortTitle: "Peace & Justice",
+    description: "Promote peaceful and inclusive societies for sustainable development",
+    color: "#00689D",
+    icon: "⚖️",
+  },
+  {
+    id: 17,
+    title: "PARTNERSHIPS FOR THE GOALS",
+    shortTitle: "Partnerships",
+    description: "Strengthen the means of implementation and revitalize global partnerships",
+    color: "#19486A",
+    icon: "🤝",
+  },
+]
