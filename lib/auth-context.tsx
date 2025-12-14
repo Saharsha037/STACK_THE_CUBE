@@ -59,9 +59,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (session?.user) {
         fetchProfile(session.user.id).then((profile) => {
           setProfile(profile)
-          // Set player name for leaderboard
-          if (profile?.college_roll_number) {
-            setPlayerName(profile.college_roll_number)
+          // Set player name for leaderboard (use full name)
+          if (profile?.full_name) {
+            setPlayerName(profile.full_name)
           }
         })
       }
@@ -76,9 +76,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (session?.user) {
           const profile = await fetchProfile(session.user.id)
           setProfile(profile)
-          // Set player name for leaderboard
-          if (profile?.college_roll_number) {
-            setPlayerName(profile.college_roll_number)
+          // Set player name for leaderboard (use full name)
+          if (profile?.full_name) {
+            setPlayerName(profile.full_name)
           }
         } else {
           setProfile(null)

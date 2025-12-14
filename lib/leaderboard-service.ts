@@ -6,23 +6,19 @@ export type { GameSession }
 export function getPlayerName(): string {
   if (typeof window === 'undefined') return 'Anonymous'
   
-  // First try to get the college roll number (set after login)
-  const collegeRoll = localStorage.getItem('sdgTowerCollegeRoll')
-  if (collegeRoll) return collegeRoll
+  // Get the player's full name (set after login)
+  const playerName = localStorage.getItem('sdgTowerPlayerName')
+  if (playerName) return playerName
   
-  // Fallback to player name or generate anonymous one
-  let playerName = localStorage.getItem('sdgTowerPlayerName')
-  if (!playerName) {
-    playerName = `Guest_${Math.random().toString(36).substring(2, 8)}`
-    localStorage.setItem('sdgTowerPlayerName', playerName)
-  }
-  return playerName
+  // Fallback to generate anonymous one
+  const guestName = `Guest_${Math.random().toString(36).substring(2, 8)}`
+  localStorage.setItem('sdgTowerPlayerName', guestName)
+  return guestName
 }
 
-// Set player name in localStorage (called after login with college roll)
+// Set player name in localStorage (called after login with full name)
 export function setPlayerName(name: string): void {
   if (typeof window !== 'undefined') {
-    localStorage.setItem('sdgTowerCollegeRoll', name)
     localStorage.setItem('sdgTowerPlayerName', name)
   }
 }
@@ -161,5 +157,9 @@ export async function getLeaderboard(limit: number = 10) {
     throw error
   }
 
-  return data as GameSession[]
+  // Map to include display_name for compatibility
+  return (data || []).map(session => ({
+    ...session,
+    display_name: session.player_name
+  })) as GameSession[]
 }

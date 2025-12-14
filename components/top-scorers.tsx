@@ -94,8 +94,8 @@ export function TopScorers() {
             }`}>
               {index + 1}
             </span>
-            <span className="font-medium text-gray-800 truncate" title={entry.player_name}>
-              {entry.player_name}
+            <span className="font-medium text-gray-800 truncate" title={entry.display_name || entry.player_name}>
+              {entry.display_name || entry.player_name}
             </span>
             <span className="text-center font-bold text-pink-600">
               {entry.cubes_stacked}

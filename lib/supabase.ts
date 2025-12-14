@@ -18,6 +18,7 @@ export interface LeaderboardEntry {
 export interface GameSession {
   id?: string
   player_name: string
+  display_name?: string  // Full name from profiles table
   cubes_stacked: number
   time_elapsed: number
   stage_reached: number
