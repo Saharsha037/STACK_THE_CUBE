@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
-import { Trophy, Clock, Target, CheckCircle, User } from "lucide-react"
+import { Trophy, Clock, Target, CheckCircle, User, Users } from "lucide-react"
+import Image from "next/image"
 
 export interface GameOverModalProps {
   isWin: boolean
@@ -178,6 +179,32 @@ export function GameOverModal({
                 <span>{scoreSubmitStatus}</span>
               </div>
             )}
+            
+            {/* Join Community QR Code Section - Clickable */}
+            <a 
+              href="https://chat.whatsapp.com/Dpn4AjyuqKF4zi08IcFxHe" 
+              target="_blank" 
+              rel="noopener noreferrer"
+              className="block bg-gradient-to-br from-green-500 to-emerald-600 rounded-xl p-3 sm:p-4 shadow-lg hover:from-green-600 hover:to-emerald-700 transition-all duration-300 hover:scale-[1.02] cursor-pointer"
+            >
+              <div className="flex items-center justify-center gap-2 mb-2">
+                <Users className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
+                <span className="text-white font-bold text-sm sm:text-base">Join Our Community!</span>
+              </div>
+              <div className="bg-white rounded-lg p-2 sm:p-3 flex flex-col items-center">
+                <Image 
+                  src="/hult_qr.png" 
+                  alt="Join Hult Prize at KCE WhatsApp" 
+                  width={120} 
+                  height={120}
+                  className="w-24 h-24 sm:w-28 sm:h-28 object-contain"
+                />
+                <p className="text-[10px] sm:text-xs text-gray-600 mt-1 text-center font-medium">
+                  Scan to join <span className="text-green-600 font-bold">Hult Prize</span> at KCE
+                </p>
+              </div>
+            </a>
+            
             <div className="flex gap-2 sm:gap-3">
               <Button onClick={onRestart} className="flex-1 bg-gradient-to-r from-pink-500 to-orange-500 hover:from-pink-600 hover:to-orange-600 text-white font-bold shadow-md text-sm sm:text-base" size="lg">
                 Play Again

@@ -230,10 +230,10 @@ export default function LoginPage() {
           </button>
         </div>
 
-        {/* Hult Prize Branding */}
+        {/* College Branding */}
         <div className="pt-4 border-t border-gray-100">
           <p className="text-xs text-center text-gray-400">
-            Powered by <span className="font-semibold text-pink-500">Hult Prize</span> at KCE
+            Powered by <span className="font-semibold text-pink-500">Khwopa College of Engineering</span>
           </p>
         </div>
       </Card>

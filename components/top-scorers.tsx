@@ -1,31 +1,70 @@
 "use client"
 
-import { useEffect, useState } from "react"
-import { Trophy } from "lucide-react"
+import { useEffect, useState, useCallback } from "react"
+import { Trophy, RefreshCw } from "lucide-react"
 import { getLeaderboard, GameSession } from "@/lib/leaderboard-service"
 
-export function TopScorers() {
-  const [entries, setEntries] = useState<GameSession[]>([])
-  const [loading, setLoading] = useState(true)
+// Cache leaderboard in memory to avoid refetching on every mount
+let cachedLeaderboard: GameSession[] | null = null
+let lastFetchTime = 0
+const CACHE_DURATION = 30000 // 30 seconds
 
-  useEffect(() => {
-    async function fetchLeaderboard() {
-      try {
-        const data = await getLeaderboard(5)
-        setEntries(data)
-      } catch (err) {
-        console.error("Failed to load leaderboard:", err)
-      } finally {
-        setLoading(false)
-      }
+export function TopScorers() {
+  const [entries, setEntries] = useState<GameSession[]>(cachedLeaderboard || [])
+  const [loading, setLoading] = useState(!cachedLeaderboard)
+  const [refreshing, setRefreshing] = useState(false)
+
+  const fetchLeaderboard = useCallback(async (force = false) => {
+    const now = Date.now()
+    console.log('[TopScorers] fetchLeaderboard called, force:', force)
+    
+    // Use cache if available and not expired (unless forced)
+    if (!force && cachedLeaderboard && (now - lastFetchTime) < CACHE_DURATION) {
+      console.log('[TopScorers] Using cached data:', cachedLeaderboard.length, 'entries')
+      setEntries(cachedLeaderboard)
+      setLoading(false)
+      return
     }
 
+    if (force) setRefreshing(true)
+    
+    try {
+      console.log('[TopScorers] Fetching from API...')
+      const data = await getLeaderboard(5)
+      console.log('[TopScorers] Got data:', data?.length || 0, 'entries')
+      cachedLeaderboard = data
+      lastFetchTime = Date.now()
+      setEntries(data)
+    } catch (err) {
+      console.error("[TopScorers] Failed to load leaderboard:", err)
+      // On error, show empty state instead of infinite loading
+      setEntries([])
+    } finally {
+      setLoading(false)
+      setRefreshing(false)
+    }
+  }, [])
+
+  useEffect(() => {
+    // Fetch immediately (uses cache if available)
     fetchLeaderboard()
     
+    // Safety timeout - if still loading after 6 seconds, show empty state
+    const safetyTimeout = setTimeout(() => {
+      if (loading) {
+        console.warn('Leaderboard safety timeout triggered')
+        setLoading(false)
+        setEntries([])
+      }
+    }, 6000)
+    
     // Refresh every 30 seconds
-    const interval = setInterval(fetchLeaderboard, 30000)
-    return () => clearInterval(interval)
-  }, [])
+    const interval = setInterval(() => fetchLeaderboard(true), 30000)
+    return () => {
+      clearInterval(interval)
+      clearTimeout(safetyTimeout)
+    }
+  }, [fetchLeaderboard, loading])
 
   const formatTime = (seconds: number) => {
     const mins = Math.floor(seconds / 60)

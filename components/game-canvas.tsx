@@ -21,9 +21,10 @@ import { autoSubmitScore, getPlayerName } from "@/lib/leaderboard-service"
 
 interface GameCanvasProps {
   onGameComplete: (cubes: Cube[]) => void
+  onRestart: () => void
 }
 
-export function GameCanvas({ onGameComplete }: GameCanvasProps) {
+export function GameCanvas({ onGameComplete, onRestart }: GameCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   
   // Shuffle physics patterns for this game session (random order each game)
@@ -587,7 +588,9 @@ export function GameCanvas({ onGameComplete }: GameCanvasProps) {
   }
 
   const handleRestart = () => {
-    window.location.reload()
+    // Use the onRestart callback from parent to trigger key-based remount
+    // This avoids window.location.reload() which can cause loading deadlocks
+    onRestart()
   }
 
   const handleSpectate = () => {

@@ -71,6 +71,16 @@ export function GameControls() {
           </div>
         </div>
       </div>
+      
+      {/* Developer Credit */}
+      <div className="mt-6 pt-4 border-t border-gray-100">
+        <p className="text-xs text-center text-gray-400 mb-1">
+          Developed by - <span className="font-semibold text-pink-500">Tech Team</span>
+        </p>
+        <p className="text-[10px] text-center text-gray-400">
+          Saharsha Shiwakoti, Sujal Shrestha, Sudin Hada, Sumeet Karki, Rohan Singh, Dipesh Singh
+        </p>
+      </div>
     </Card>
   )
 }

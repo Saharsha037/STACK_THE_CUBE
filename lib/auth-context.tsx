@@ -52,10 +52,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   useEffect(() => {
-    // Get initial session
+    // Safety timeout - if auth takes too long, stop loading anyway
+    const safetyTimeout = setTimeout(() => {
+      console.warn('[Auth] Safety timeout triggered - stopping loading state')
+      setLoading(false)
+    }, 3000) // 3 second max wait
+
+    // Get initial session - don't block on profile fetch
     supabase.auth.getSession().then(({ data: { session } }) => {
+      clearTimeout(safetyTimeout)
       setSession(session)
       setUser(session?.user ?? null)
+      // Set loading false immediately - don't wait for profile
+      setLoading(false)
+      
+      // Fetch profile in background (non-blocking)
       if (session?.user) {
         fetchProfile(session.user.id).then((profile) => {
           setProfile(profile)
@@ -65,6 +76,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           }
         })
       }
+    }).catch((err) => {
+      console.error('[Auth] Failed to get session:', err)
+      clearTimeout(safetyTimeout)
       setLoading(false)
     })
 
@@ -73,7 +87,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       async (event, session) => {
         setSession(session)
         setUser(session?.user ?? null)
+        // Set loading false immediately
+        setLoading(false)
+        
         if (session?.user) {
+          // Fetch profile in background
           const profile = await fetchProfile(session.user.id)
           setProfile(profile)
           // Set player name for leaderboard (use full name)
@@ -83,11 +101,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         } else {
           setProfile(null)
         }
-        setLoading(false)
       }
     )
 
-    return () => subscription.unsubscribe()
+    return () => {
+      clearTimeout(safetyTimeout)
+      subscription.unsubscribe()
+    }
   }, [])
 
   const signUp = async (email: string, password: string, fullName: string, collegeRollNumber: string) => {

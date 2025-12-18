@@ -1,5 +1,5 @@
 "use client"
-import { Target } from "lucide-react"
+import Image from "next/image"
 
 export function GameHeader() {
   return (
@@ -7,8 +7,14 @@ export function GameHeader() {
       <div className="container mx-auto px-3 sm:px-6 py-2 sm:py-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2 sm:gap-3">
-            <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-primary flex items-center justify-center">
-              <Target className="w-4 h-4 sm:w-6 sm:h-6 text-primary-foreground" />
+            <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl overflow-hidden">
+              <Image 
+                src="/stack_logo.png" 
+                alt="SDG Tower Logo" 
+                width={48} 
+                height={48}
+                className="w-full h-full object-contain"
+              />
             </div>
             <div>
               <h1 className="text-lg sm:text-2xl font-bold">SDG Tower</h1>
