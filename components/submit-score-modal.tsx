@@ -50,13 +50,13 @@ export function SubmitScoreModal({
     setError(null)
 
     try {
-      await saveGameSession({
-        player_name: playerName.trim(),
-        cubes_stacked: cubesStacked,
-        time_elapsed: timeElapsed,
-        stage_reached: stageReached,
-        completed: completed,
-      })
+      await saveGameSession(
+        playerName.trim(),
+        cubesStacked,
+        timeElapsed,
+        stageReached,
+        completed
+      )
       
       setSubmitted(true)
       setTimeout(() => {

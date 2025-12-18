@@ -17,7 +17,8 @@ import {
 } from "@/lib/game-types"
 import { StageCountdown } from "./stage-countdown"
 import { GameOverModal } from "./game-over-modal"
-import { autoSubmitScore, getPlayerName } from "@/lib/leaderboard-service"
+import { autoSubmitScore, getPlayerName, clearLeaderboardCache } from "@/lib/leaderboard-service"
+import { refreshLeaderboard } from "./top-scorers"
 
 interface GameCanvasProps {
   onGameComplete: (cubes: Cube[]) => void
@@ -588,6 +589,10 @@ export function GameCanvas({ onGameComplete, onRestart }: GameCanvasProps) {
   }
 
   const handleRestart = () => {
+    // Clear leaderboard cache and refresh to get latest hall of fame
+    clearLeaderboardCache()
+    refreshLeaderboard()
+    
     // Use the onRestart callback from parent to trigger key-based remount
     // This avoids window.location.reload() which can cause loading deadlocks
     onRestart()
@@ -653,6 +658,13 @@ export function GameCanvas({ onGameComplete, onRestart }: GameCanvasProps) {
         isWin
       ).then((result) => {
         setScoreSubmitStatus(result.message)
+        
+        // Refresh leaderboard if score was submitted (new best)
+        if (result.isNewBest) {
+          clearLeaderboardCache()
+          refreshLeaderboard()
+        }
+        
         // Clear message after 5 seconds
         setTimeout(() => {
           setScoreSubmitStatus(null)
