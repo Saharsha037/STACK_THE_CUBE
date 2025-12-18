@@ -37,9 +37,9 @@ export async function getLeaderboard(limit: number = 5): Promise<GameSession[]> 
   
   const controller = new AbortController()
   const timeoutId = setTimeout(() => {
-    console.log('[Leaderboard] Aborting after 5s timeout')
+    console.log('[Leaderboard] Aborting after 3s timeout')
     controller.abort()
-  }, 5000)
+  }, 3000)
   
   try {
     // Fetch from hall_of_fame - only 5 rows, instant query!
@@ -89,6 +89,11 @@ export async function getLeaderboard(limit: number = 5): Promise<GameSession[]> 
 
 // Fallback to old game_sessions table
 async function getLeaderboardFallback(limit: number): Promise<GameSession[]> {
+  console.log('[Leaderboard Fallback] Trying game_sessions table...')
+  
+  const controller = new AbortController()
+  const timeoutId = setTimeout(() => controller.abort(), 3000)
+  
   try {
     const { data, error } = await supabase
       .from('game_sessions')
@@ -96,24 +101,29 @@ async function getLeaderboardFallback(limit: number): Promise<GameSession[]> {
       .order('cubes_stacked', { ascending: false })
       .order('time_elapsed', { ascending: true })
       .limit(limit)
+      .abortSignal(controller.signal)
+
+    clearTimeout(timeoutId)
 
     if (error) {
-      console.error('[Leaderboard Fallback] Error:', error)
+      console.error('[Leaderboard Fallback] Error:', error.message)
       return []
     }
 
+    console.log('[Leaderboard Fallback] Got', data?.length || 0, 'entries')
     return (data || []).map(session => ({
       ...session,
       display_name: session.player_name
     })) as GameSession[]
   } catch (err) {
+    clearTimeout(timeoutId)
     console.error('[Leaderboard Fallback] Failed:', err)
     return []
   }
 }
 
 // =============================================================================
-// OPTIMIZED: Submit score using upsert function
+// OPTIMIZED: Submit score using upsert function (only if best score)
 // =============================================================================
 
 export async function autoSubmitScore(
@@ -129,10 +139,33 @@ export async function autoSubmitScore(
     const { data: { user } } = await supabase.auth.getUser()
     const userId = user?.id || null
 
-    console.log('[Score] Submitting score for', playerName, ':', cubesStacked, 'cubes')
+    console.log('[Score] Checking score for', playerName, ':', cubesStacked, 'cubes')
 
-    // Try using the optimized upsert function first
-    const { data: rpcData, error: rpcError } = await supabase.rpc('upsert_player_score', {
+    // First, check if this is a new best by fetching current best
+    const { data: currentBest } = await supabase
+      .from('player_best_scores')
+      .select('cubes_stacked, time_elapsed')
+      .eq('player_name', playerName)
+      .single()
+
+    // Determine if this is a new best score
+    const isNewBest = !currentBest || 
+      cubesStacked > currentBest.cubes_stacked ||
+      (cubesStacked === currentBest.cubes_stacked && timeElapsed < currentBest.time_elapsed)
+
+    if (!isNewBest) {
+      console.log('[Score] Not a new best, skipping update')
+      return {
+        submitted: false,
+        isNewBest: false,
+        message: `Not a new best. Your record: ${currentBest?.cubes_stacked} cubes`
+      }
+    }
+
+    console.log('[Score] New best! Submitting score...')
+
+    // Try using the optimized upsert function
+    const { error: rpcError } = await supabase.rpc('upsert_player_score', {
       p_user_id: userId,
       p_player_name: playerName,
       p_cubes_stacked: cubesStacked,
@@ -146,7 +179,9 @@ export async function autoSubmitScore(
       return {
         submitted: true,
         isNewBest: true,
-        message: `🏆 Score saved! ${cubesStacked} cubes`
+        message: currentBest 
+          ? `🏆 New personal best! ${cubesStacked} cubes (was ${currentBest.cubes_stacked})`
+          : `🏆 Score saved! ${cubesStacked} cubes`
       }
     }
 

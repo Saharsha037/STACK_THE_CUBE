@@ -49,14 +49,14 @@ export function TopScorers() {
     // Fetch immediately (uses cache if available)
     fetchLeaderboard()
     
-    // Safety timeout - if still loading after 6 seconds, show empty state
+    // Safety timeout - if still loading after 4 seconds, show empty state
     const safetyTimeout = setTimeout(() => {
       if (loading) {
-        console.warn('Leaderboard safety timeout triggered')
+        console.warn('[TopScorers] Safety timeout triggered')
         setLoading(false)
         setEntries([])
       }
-    }, 6000)
+    }, 4000)
     
     // Refresh every 30 seconds
     const interval = setInterval(() => fetchLeaderboard(true), 30000)
