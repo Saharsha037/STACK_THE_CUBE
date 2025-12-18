@@ -2,6 +2,8 @@
 -- SDG Tower Game - OPTIMIZED Database Schema v3
 -- =============================================================================
 -- 
+-- SAFE TO RUN: Preserves all existing data, only adds/updates what's needed
+-- 
 -- LOGIC FLOW:
 -- 1. Player finishes game → Check if beats their personal best
 -- 2. If NOT better → Do nothing (don't update anything)
@@ -76,9 +78,7 @@ CREATE POLICY "Public update player_best_scores" ON player_best_scores FOR UPDAT
 -- 3. HALL OF FAME TABLE (TOP 5 scores - the leaderboard)
 -- =============================================================================
 
-DROP TABLE IF EXISTS hall_of_fame CASCADE;
-
-CREATE TABLE hall_of_fame (
+CREATE TABLE IF NOT EXISTS hall_of_fame (
   id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
   player_name VARCHAR(100) NOT NULL,
   cubes_stacked INTEGER NOT NULL,
@@ -97,6 +97,8 @@ CREATE POLICY "Public read hall_of_fame" ON hall_of_fame FOR SELECT USING (true)
 -- =============================================================================
 -- 4. FUNCTION: Check if score is better (higher cubes, or same cubes + faster time)
 -- =============================================================================
+
+DROP FUNCTION IF EXISTS is_better_score(INTEGER, REAL, INTEGER, REAL);
 
 CREATE OR REPLACE FUNCTION is_better_score(
   new_cubes INTEGER,
@@ -121,6 +123,8 @@ $$ LANGUAGE plpgsql IMMUTABLE;
 -- 5. FUNCTION: Rebuild Hall of Fame (Top 5 from player_best_scores)
 -- =============================================================================
 
+DROP FUNCTION IF EXISTS rebuild_hall_of_fame();
+
 CREATE OR REPLACE FUNCTION rebuild_hall_of_fame()
 RETURNS VOID AS $$
 BEGIN
@@ -138,6 +142,8 @@ $$ LANGUAGE plpgsql SECURITY DEFINER;
 -- =============================================================================
 -- 6. FUNCTION: Submit score (only updates if personal best)
 -- =============================================================================
+
+DROP FUNCTION IF EXISTS submit_score(UUID, VARCHAR, INTEGER, REAL, INTEGER, BOOLEAN);
 
 CREATE OR REPLACE FUNCTION submit_score(
   p_user_id UUID,
@@ -216,6 +222,8 @@ $$ LANGUAGE plpgsql SECURITY DEFINER;
 -- =============================================================================
 -- 7. FUNCTION: Get leaderboard (returns hall of fame)
 -- =============================================================================
+
+DROP FUNCTION IF EXISTS get_leaderboard(INTEGER);
 
 CREATE OR REPLACE FUNCTION get_leaderboard(p_limit INTEGER DEFAULT 5)
 RETURNS TABLE (
